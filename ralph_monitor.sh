@@ -1,10 +1,11 @@
 #!/bin/bash
 
 # Ralph Status Monitor - Live terminal dashboard for the Ralph loop
-set -e
+# Note: set -e intentionally removed — the monitor is a display-only loop
+# that must be resilient to transient write errors on broken tmux ptys (Issue #188)
 
-STATUS_FILE="status.json"
-LOG_FILE="logs/ralph.log"
+STATUS_FILE=".ralph/status.json"
+LOG_FILE=".ralph/logs/ralph.log"
 REFRESH_INTERVAL=2
 
 # Colors
@@ -74,8 +75,8 @@ display_status() {
     fi
     
     # Claude Code Progress section
-    if [[ -f "progress.json" ]]; then
-        local progress_data=$(cat "progress.json" 2>/dev/null)
+    if [[ -f ".ralph/progress.json" ]]; then
+        local progress_data=$(cat ".ralph/progress.json" 2>/dev/null)
         local progress_status=$(echo "$progress_data" | jq -r '.status // "idle"' 2>/dev/null || echo "idle")
         
         if [[ "$progress_status" == "executing" ]]; then
